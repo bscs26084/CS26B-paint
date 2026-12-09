@@ -103,6 +103,80 @@ bool load_bmp(Picture& p, const char filename[])
     return true;
 }
 
+void Save(Picture& p) 
+{
+    char filename[100];
+    cout << "Enter name for te file to be saved with = ";
+    cin >> filename;
+
+    ofstream file(filename, ios::binary);
+    if (!file) {
+        cout << "Error: Could not create " << filename << "\n";
+        return;
+    }
+
+    int row_bytes = p.W * 3;
+    int padding = (4 - (row_bytes % 4)) % 4;
+    int pixel_data_size = (row_bytes + padding) * p.H;
+    int file_size = 54 + pixel_data_size;
+
+    unsigned char header[54] = { 0 };
+
+    header[0] = 'B';
+    header[1] = 'M';
+
+    header[2] = file_size % 256;
+    header[3] = (file_size / 256) % 256;
+    header[4] = (file_size / 65536) % 256;
+    header[5] = (file_size / 16777216) % 256;
+
+    header[10] = 54;
+
+    header[14] = 40;
+
+    header[18] = p.W % 256;
+    header[19] = (p.W / 256) % 256;
+    header[20] = (p.W / 65536) % 256;
+    header[21] = (p.W / 16777216) % 256;
+
+    header[22] = p.H % 256;
+    header[23] = (p.H / 256) % 256;
+    header[24] = (p.H / 65536) % 256;
+    header[25] = (p.H / 16777216) % 256;
+
+    header[26] = 1;
+
+    header[28] = 24;
+
+    header[34] = pixel_data_size % 256;
+    header[35] = (pixel_data_size / 256) % 256;
+    header[36] = (pixel_data_size / 65536) % 256;
+    header[37] = (pixel_data_size / 16777216) % 256;
+
+    file.write((char*)header, 54);
+
+    unsigned char pad[3] = { 0, 0, 0 };
+    int y = p.H - 1;
+    while (y >= 0) {
+        int x = 0;
+        while (x < p.W) {
+            unsigned char bgr[3];
+            bgr[0] = p.pic[y][x][2]; // blue
+            bgr[1] = p.pic[y][x][1]; // green
+            bgr[2] = p.pic[y][x][0]; // red
+            file.write((char*)bgr, 3);
+            x++;
+        }
+        file.write((char*)pad, padding);
+        y--;
+    }
+
+    file.close();
+    cout << "file saved successfully\n";
+}
+
+
+
 
 int main() 
 {
@@ -119,7 +193,7 @@ int main()
     }
     else if (choice == 2) {
         char filename[100];
-        cout << "Enter BMP filename: ";
+        cout << "Enter BMP filename = ";
         cin >> filename;
 
         if (!load_bmp(img, filename)) {
@@ -131,7 +205,7 @@ int main()
         return 1;
     }
 
-    cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
+    cout << "Hold left mouse: paint | Click: print position | Q: quit | S : save\n";
     cout << "1: Black | 2: Red | 3: Green | 4: White\n";
 
     int brush_r = 0;
@@ -152,6 +226,10 @@ int main()
         }
         if (is_key_pressed('4')) {
             brush_r = 255; brush_g = 255; brush_b = 255;  // White
+        }
+        if (is_key_pressed('S'))
+        {
+            Save(img);
         }
 
         // is_key_pressed: true only ONCE per key press
