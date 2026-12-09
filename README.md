@@ -1,8 +1,8 @@
 # CS26B Paint Project
 
-**Name:**
+**Name: Shahzil Choudhary**
 
-**Roll Number:**
+**Roll Number: BSCS26084**
 
 **Deadline:** 16 December 2026
 

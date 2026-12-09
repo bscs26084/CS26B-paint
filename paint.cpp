@@ -3,57 +3,187 @@
 #include "picture.h"
 #include "helper.h"
 #include <iostream>
+#include <fstream>
+
 using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 
-int main() {
-    img.W = 400;
-    img.H = 300;
 
+void put_pixel(Picture& p, int x, int y, int r, int g, int b) 
+{
+    if (x >= 0 && x < p.W && y >= 0 && y < p.H) 
+    {
+        p.pic[y][x][0] = r;
+        p.pic[y][x][1] = g;
+        p.pic[y][x][2] = b;
+    }
+}
+
+
+void fill_canvas(Picture& p, int r, int g, int b) 
+{
     int y = 0;
-    while (y < img.H) {
+    while (y < p.H) 
+    {
         int x = 0;
-        while (x < img.W) {
-            img.pic[y][x][0] = 30;
-            img.pic[y][x][1] = 120;
-            img.pic[y][x][2] = 220;
+        while (x < p.W) 
+        {
+            put_pixel(p, x, y, r, g, b);
             x++;
         }
         y++;
     }
+}
+
+bool load_bmp(Picture& p, const char filename[]) 
+{
+    ifstream file(filename, ios::binary);
+    if (!file) 
+    {
+        cout << "Error: Could not open " << filename << "\n";
+        return false;
+    }
+
+
+    unsigned char header[54];
+    file.read((char*)header, 54);
+
+    if (header[0] != 'B' || header[1] != 'M') 
+    {
+        cout << "Error: Not a valid BMP file\n";
+        return false;
+    }
+
+    int data_offset = header[10] + header[11] * 256 + header[12] * 65536 + header[13] * 16777216;
+    int width = header[18] + header[19] * 256 + header[20] * 65536 + header[21] * 16777216;
+    int height = header[22] + header[23] * 256 + header[24] * 65536 + header[25] * 16777216;
+    int bpp = header[28] + header[29] * 256;
+
+    if (data_offset != 54) 
+    {
+        cout << "Error: Unsupported BMP header size\n";
+        return false;
+    }
+    if (bpp != 24) 
+    {
+        cout << "Error: Only 24 bit BMP files are supported\n";
+        return false;
+    }
+    if (width <= 0 || width > 1000 || height <= 0 || height > 1000) 
+    {
+        cout << "Error: Max image size is 1000 x 1000\n";
+        return false;
+    }
+
+    int row_bytes = width * 3;
+    int padding = (4 - (row_bytes % 4)) % 4;
+    char dummy[3];   
+    int y = height - 1;
+    while (y >= 0) 
+    {
+        int x = 0;
+        while (x < width) 
+        {
+            unsigned char bgr[3];
+            file.read((char*)bgr, 3);
+
+            p.pic[y][x][0] = bgr[2]; // red
+            p.pic[y][x][1] = bgr[1]; // gren
+            p.pic[y][x][2] = bgr[0]; // blue
+            x++;
+        }
+        file.read(dummy, padding);
+        y--;
+    }
+
+    p.W = width;
+    p.H = height;
+    cout << "Loaded " << filename << " (" << p.W << " x " << p.H << ")\n";
+    return true;
+}
+
+
+int main() 
+{
+    int choice;
+    cout << "1. Blank canvas (900 x 600)\n";
+    cout << "2. Load a BMP image\n";
+    cout << "Enter your choice = ";
+    cin >> choice;
+
+    if (choice == 1) {
+        img.W = 900;
+        img.H = 600;
+        fill_canvas(img, 255, 255, 255);
+    }
+    else if (choice == 2) {
+        char filename[100];
+        cout << "Enter BMP filename: ";
+        cin >> filename;
+
+        if (!load_bmp(img, filename)) {
+            return 1;
+        }
+    }
+    else {
+        cout << "Invalid choice.\n";
+        return 1;
+    }
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit\n";
+    cout << "1: Black | 2: Red | 3: Green | 4: White\n";
 
-    while (display(img, 60)) {
+    int brush_r = 0;
+    int brush_g = 0;
+    int brush_b = 0;
+
+
+    while (display(img, 60)) 
+    {
+        if (is_key_pressed('1')) {
+            brush_r = 0;   brush_g = 0;   brush_b = 0;    // Black
+        }
+        if (is_key_pressed('2')) {
+            brush_r = 255; brush_g = 0;   brush_b = 0;    // Red
+        }
+        if (is_key_pressed('3')) {
+            brush_r = 0;   brush_g = 255; brush_b = 0;    // Green
+        }
+        if (is_key_pressed('4')) {
+            brush_r = 255; brush_g = 255; brush_b = 255;  // White
+        }
+
         // is_key_pressed: true only ONCE per key press
-        if (is_key_pressed('Q')) {
+        if (is_key_pressed('Q')) 
+        {
             close_display();   // display() returns false next time, so the loop ends
         }
 
         // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (is_mouse_left_pressed()) {
+        if (is_mouse_left_pressed()) 
+        {
             Position pos = get_mouse_pos();
             cout << "Clicked at " << pos.x << ", " << pos.y
                 << " after " << get_time() << " seconds\n";
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()) {
+        if (is_mouse_left_down()) 
+        {
             Position pos = get_mouse_pos();
 
             // 5x5 patch (25 pixels around cursor), clamped to image bounds
             int dy = -2;
             while (dy <= 2) {
                 int dx = -2;
-                while (dx <= 2) {
+                while (dx <= 2) 
+                {
                     int px = pos.x + dx;
                     int py = pos.y + dy;
-                    if (px >= 0 && px < img.W && py >= 0 && py < img.H) {
-                        img.pic[py][px][0] = 255;
-                        img.pic[py][px][1] = 255;
-                        img.pic[py][px][2] = 0;
-                    }
+
+                    put_pixel(img, pos.x + dx, pos.y + dy, brush_r, brush_g, brush_b);
+
                     dx++;
                 }
                 dy++;
