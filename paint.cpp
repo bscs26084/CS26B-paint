@@ -8,7 +8,7 @@
 using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
-
+Picture backup;
 
 void put_pixel(Picture& p, int x, int y, int r, int g, int b) 
 {
@@ -219,6 +219,24 @@ void red(Picture& p)
 }
 
 
+void blue(Picture& p)
+{
+    int y = 0;
+    while (y < p.H)
+    {
+        int x = 0;
+        while (x < p.W)
+        {
+
+            p.pic[y][x][0] = 0;
+            p.pic[y][x][1] = 0;
+            x++;
+        }
+        y++;
+    }
+
+}
+
 void tint(Picture& p, int tintred , int tintgreen , int tintblue)
 {
     int y = 0;
@@ -268,13 +286,13 @@ int main()
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit | S : save\n";
     cout << "1: Black | 2: Red | 3: Green | 4: White\n";
-    cout << "Color Filters -> G: Grey | R: Red | T: Tint\n";
-
+    cout << "Color Filters -> G: Grey | R: Red | B: Blue | T: Tint\n";
+    cout << "Press U to reset Canvas or Bmp\n";
     int brush_r = 0;
     int brush_g = 0;
     int brush_b = 0;
 
-
+    backup = img;
     while (display(img, 60)) 
     {
         if (is_key_pressed('1')) {
@@ -300,6 +318,15 @@ int main()
         if (is_key_pressed('R'))
         {
             red(img);
+        }
+        
+        if (is_key_pressed('B'))
+        {
+            blue(img);
+        }
+        if (is_key_pressed('U'))
+        {
+            img = backup;
         }
         if (is_key_pressed('T'))
         {
