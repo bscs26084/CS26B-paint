@@ -103,7 +103,7 @@ bool load_bmp(Picture& p, const char filename[])
     return true;
 }
 
-void Save(Picture& p) 
+void Save(Picture& p)
 {
     char filename[100];
     cout << "Enter name for te file to be saved with = ";
@@ -176,6 +176,67 @@ void Save(Picture& p)
 }
 
 
+void grey(Picture& p)
+{
+    int y = 0;
+    while (y < p.H)
+    {
+        int x = 0;
+        while (x < p.W)
+        {
+            int r = p.pic[y][x][0];
+            int g = p.pic[y][x][1];
+            int b = p.pic[y][x][2];
+
+            int average = (r + g + b) / 3;
+
+            p.pic[y][x][0] = average;
+            p.pic[y][x][1] = average;
+            p.pic[y][x][2] = average;
+            x++;
+        }
+        y++;
+    }
+
+}
+
+void red(Picture& p)
+{
+    int y = 0;
+    while (y < p.H)
+    {
+        int x = 0;
+        while (x < p.W)
+        {
+           
+            p.pic[y][x][1] = 0;
+            p.pic[y][x][2] = 0;
+            x++;
+        }
+        y++;
+    }
+
+}
+
+
+void tint(Picture& p, int tintred , int tintgreen , int tintblue)
+{
+    int y = 0;
+    while (y < p.H)
+    {
+        int x = 0;
+        while (x < p.W)
+        {
+            p.pic[y][x][0] = (p.pic[y][x][0] + tintred) / 2;
+            p.pic[y][x][1] = (p.pic[y][x][1] + tintgreen) / 2;
+            p.pic[y][x][2] = (p.pic[y][x][2] + tintblue) / 2;
+            x++;
+        }
+        y++;
+    }
+}
+
+
 
 
 int main() 
@@ -207,6 +268,7 @@ int main()
 
     cout << "Hold left mouse: paint | Click: print position | Q: quit | S : save\n";
     cout << "1: Black | 2: Red | 3: Green | 4: White\n";
+    cout << "Color Filters -> G: Grey | R: Red | T: Tint\n";
 
     int brush_r = 0;
     int brush_g = 0;
@@ -231,6 +293,22 @@ int main()
         {
             Save(img);
         }
+        if (is_key_pressed('G'))
+        {
+            grey(img);
+        }
+        if (is_key_pressed('R'))
+        {
+            red(img);
+        }
+        if (is_key_pressed('T'))
+        {
+            int tintred, tintgreen, tintblue;
+            cout << "Enter tint color (R G B from 0-255, e.g. 0 100 255): ";
+            cin >> tintred >> tintgreen >> tintblue ;
+            tint(img, tintred , tintgreen , tintblue);
+        }
+
 
         // is_key_pressed: true only ONCE per key press
         if (is_key_pressed('Q')) 
