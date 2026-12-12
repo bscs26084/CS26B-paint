@@ -362,7 +362,88 @@ void frame(Picture& p, int t, int r, int g, int b)
     cout << "Framed image new size: " << p.W << " x " << p.H << "\n";
 }
 
+void crop(Picture& p, int x1, int y1, int x2, int y2)
+{
+    // Swap if the user entered the corners in reverse order
+    if (x1 > x2)
+    {
+        int t = x1;
+        x1 = x2;
+        x2 = t;
+    }
+    if (y1 > y2)
+    {
+        int t = y1;
+        y1 = y2;
+        y2 = t;
+    }
 
+    int new_W = x2 - x1 + 1;
+    int new_H = y2 - y1 + 1;
+
+    temp.W = new_W;
+    temp.H = new_H;
+
+    int y = 0;
+    while (y < new_H)
+    {
+        int x = 0;
+        while (x < new_W)
+        {
+            temp.pic[y][x][0] = p.pic[y1 + y][x1 + x][0]; // red
+            temp.pic[y][x][1] = p.pic[y1 + y][x1 + x][1]; // green
+            temp.pic[y][x][2] = p.pic[y1 + y][x1 + x][2]; // blue
+            x++;
+        }
+        y++;
+    }
+
+    p = temp;
+    cout << "Cropped image new size: " << p.W << " x " << p.H << "\n";
+}
+
+void stretch(Picture& p, double sx, double sy)
+{
+    int newW = p.W * sx;
+    int newH = p.H * sy;
+
+    if (newW <= 0 || newH <= 0 || newW > 1000 || newH > 1000)
+    {
+        cout << "Invalid size\n";
+        return;
+    }
+
+    temp.W = newW;
+    temp.H = newH;
+
+    int y = 0;
+    while (y < newH)
+    {
+        int x = 0;
+        while (x < newW)
+        {
+            int oldX = x / sx;
+            int oldY = y / sy;
+
+            if (oldX >= p.W) oldX = p.W - 1;
+            if (oldY >= p.H) oldY = p.H - 1;
+
+            temp.pic[y][x][0] = p.pic[oldY][oldX][0];
+            temp.pic[y][x][1] = p.pic[oldY][oldX][1];
+            temp.pic[y][x][2] = p.pic[oldY][oldX][2];
+
+            x++;
+        }
+        y++;
+    }
+
+    p = temp;
+}
+
+void scale(Picture& p, double s)
+{
+    stretch(p, s, s);
+}
 
 int main()
 {
@@ -396,6 +477,8 @@ int main()
     cout << "Color Filters -> G: Grey | R: Red | B: Blue | T: Tint\n";
     cout << "Press U to reset Canvas or Bmp\n";
     cout << "Press M to Mirror Image, O for Bordering Image And Press F for Frame \n";
+    cout << "Press C to Crop Image, Z to Scale Image, And X to Stretch Image \n";
+
     int brush_r = 0;
     int brush_g = 0;
     int brush_b = 0;
@@ -418,6 +501,27 @@ int main()
         if (is_key_pressed('S'))
         {
             Save(img);
+        }
+        if (is_key_pressed('Z'))
+        {
+            double factor;
+            cout << "Enter scale factor (e.g. 0.5 for half, 1.5 for larger): ";
+            cin >> factor;
+            scale(img, factor);
+        }
+        if (is_key_pressed('X'))
+        {
+            double sx, sy;
+            cout << "Enter stretch factors (sx sy, e.g. 0.5 1.0): ";
+            cin >> sx >> sy;
+            stretch(img, sx, sy);
+        }
+        if (is_key_pressed('C'))
+        {
+            int x1, y1, x2, y2;
+            cout << "Enter crop corners (x1 y1 x2 y2) make sure the crop is withing the pic size: ";
+            cin >> x1 >> y1 >> x2 >> y2;
+            crop(img, x1, y1, x2, y2);
         }
         if (is_key_pressed('G'))
         {
@@ -517,5 +621,5 @@ g++ -std=c++17 paint.cpp helper.cpp -o paint_app -I$(brew --prefix)/include -L$(
 
 Build and run on Linux:
 g++ -std=c++17 -O2 paint.cpp helper.cpp -o paint_app -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
-./paint_app
+./paint_app     
 */
