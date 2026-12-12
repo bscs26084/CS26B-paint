@@ -445,6 +445,65 @@ void scale(Picture& p, double s)
     stretch(p, s, s);
 }
 
+void line(Picture& p, int x1, int y1, int x2, int y2, int r, int g, int b)
+{
+    int x_diff = x2 - x1;
+    int y_diff = y2 - y1;
+
+    int x_dist = x_diff;
+    int y_dist = y_diff;
+    if (x_dist < 0)
+    {
+        x_dist = -x_dist;
+    }
+    if (y_dist < 0)
+    {
+        y_dist = -y_dist;
+    }
+
+    int steps = x_dist;
+    if (y_dist > x_dist)
+    {
+        steps = y_dist;
+    }
+
+    if (steps == 0)
+    {
+        put_pixel(p, x1, y1, r, g, b);
+        return;
+    }
+
+    double x_step = (double)x_diff / steps;
+    double y_step = (double)y_diff / steps;
+
+    double current_x = x1;
+    double current_y = y1;
+
+    int i = 0;
+    while (i <= steps)
+    {
+        put_pixel(p, current_x, current_y, r, g, b);
+        current_x = current_x + x_step;
+        current_y = current_y + y_step;
+        i++;
+    }
+}
+
+void rectangle(Picture& p, int x1, int y1, int x2, int y2, int r, int g, int b)
+{
+    line(p, x1, y1, x2, y1, r, g, b);
+    line(p, x1, y2, x2, y2, r, g, b);
+    line(p, x1, y1, x1, y2, r, g, b);
+    line(p, x2, y1, x2, y2, r, g, b);
+}
+
+void triangle(Picture& p, int x1, int y1, int x2, int y2, int x3, int y3, int r, int g, int b)
+{
+    line(p, x1, y1, x2, y2, r, g, b);
+    line(p, x2, y2, x3, y3, r, g, b);
+    line(p, x3, y3, x1, y1, r, g, b);
+}
+
 int main()
 {
     int choice;
@@ -478,6 +537,7 @@ int main()
     cout << "Press U to reset Canvas or Bmp\n";
     cout << "Press M to Mirror Image, O for Bordering Image And Press F for Frame \n";
     cout << "Press C to Crop Image, Z to Scale Image, And X to Stretch Image \n";
+    cout << "Press L for Line, E for Rectangle, V for Triangle\n";
 
     int brush_r = 0;
     int brush_g = 0;
@@ -501,6 +561,27 @@ int main()
         if (is_key_pressed('S'))
         {
             Save(img);
+        }
+        if (is_key_pressed('L'))
+        {
+            int x1, y1, x2, y2;
+            cout << "Enter x1 y1 x2 y2 = ";
+            cin >> x1 >> y1 >> x2 >> y2;
+            line(img, x1, y1, x2, y2, brush_r, brush_g, brush_b);
+        }
+        if (is_key_pressed('E'))
+        {
+            int x1, y1, x2, y2;
+            cout << "Enter x1 y1 x2 y2 = ";
+            cin >> x1 >> y1 >> x2 >> y2;
+            rectangle(img, x1, y1, x2, y2, brush_r, brush_g, brush_b);
+        }
+        if (is_key_pressed('V'))
+        {
+            int x1, y1, x2, y2, x3, y3;
+            cout << "Enter x1 y1 x2 y2 x3 y3 = ";
+            cin >> x1 >> y1 >> x2 >> y2 >> x3 >> y3;
+            triangle(img, x1, y1, x2, y2, x3, y3, brush_r, brush_g, brush_b);
         }
         if (is_key_pressed('Z'))
         {
