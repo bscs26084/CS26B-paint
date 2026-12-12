@@ -9,10 +9,12 @@ using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
 Picture backup;
+Picture temp;
 
-void put_pixel(Picture& p, int x, int y, int r, int g, int b) 
+
+void put_pixel(Picture& p, int x, int y, int r, int g, int b)
 {
-    if (x >= 0 && x < p.W && y >= 0 && y < p.H) 
+    if (x >= 0 && x < p.W && y >= 0 && y < p.H)
     {
         p.pic[y][x][0] = r;
         p.pic[y][x][1] = g;
@@ -21,13 +23,13 @@ void put_pixel(Picture& p, int x, int y, int r, int g, int b)
 }
 
 
-void fill_canvas(Picture& p, int r, int g, int b) 
+void fill_canvas(Picture& p, int r, int g, int b)
 {
     int y = 0;
-    while (y < p.H) 
+    while (y < p.H)
     {
         int x = 0;
-        while (x < p.W) 
+        while (x < p.W)
         {
             put_pixel(p, x, y, r, g, b);
             x++;
@@ -36,10 +38,10 @@ void fill_canvas(Picture& p, int r, int g, int b)
     }
 }
 
-bool load_bmp(Picture& p, const char filename[]) 
+bool load_bmp(Picture& p, const char filename[])
 {
     ifstream file(filename, ios::binary);
-    if (!file) 
+    if (!file)
     {
         cout << "Error: Could not open " << filename << "\n";
         return false;
@@ -49,7 +51,7 @@ bool load_bmp(Picture& p, const char filename[])
     unsigned char header[54];
     file.read((char*)header, 54);
 
-    if (header[0] != 'B' || header[1] != 'M') 
+    if (header[0] != 'B' || header[1] != 'M')
     {
         cout << "Error: Not a valid BMP file\n";
         return false;
@@ -60,17 +62,17 @@ bool load_bmp(Picture& p, const char filename[])
     int height = header[22] + header[23] * 256 + header[24] * 65536 + header[25] * 16777216;
     int bpp = header[28] + header[29] * 256;
 
-    if (data_offset != 54) 
+    if (data_offset != 54)
     {
         cout << "Error: Unsupported BMP header size\n";
         return false;
     }
-    if (bpp != 24) 
+    if (bpp != 24)
     {
         cout << "Error: Only 24 bit BMP files are supported\n";
         return false;
     }
-    if (width <= 0 || width > 1000 || height <= 0 || height > 1000) 
+    if (width <= 0 || width > 1000 || height <= 0 || height > 1000)
     {
         cout << "Error: Max image size is 1000 x 1000\n";
         return false;
@@ -78,12 +80,12 @@ bool load_bmp(Picture& p, const char filename[])
 
     int row_bytes = width * 3;
     int padding = (4 - (row_bytes % 4)) % 4;
-    char dummy[3];   
+    char dummy[3];
     int y = height - 1;
-    while (y >= 0) 
+    while (y >= 0)
     {
         int x = 0;
-        while (x < width) 
+        while (x < width)
         {
             unsigned char bgr[3];
             file.read((char*)bgr, 3);
@@ -103,77 +105,77 @@ bool load_bmp(Picture& p, const char filename[])
     return true;
 }
 
-void Save(Picture& p)
-{
-    char filename[100];
-    cout << "Enter name for te file to be saved with = ";
-    cin >> filename;
+    void Save(Picture& p)
+    {
+        char filename[100];
+        cout << "Enter name for te file to be saved with = ";
+        cin >> filename;
 
-    ofstream file(filename, ios::binary);
-    if (!file) {
-        cout << "Error: Could not create " << filename << "\n";
-        return;
-    }
-
-    int row_bytes = p.W * 3;
-    int padding = (4 - (row_bytes % 4)) % 4;
-    int pixel_data_size = (row_bytes + padding) * p.H;
-    int file_size = 54 + pixel_data_size;
-
-    unsigned char header[54] = { 0 };
-
-    header[0] = 'B';
-    header[1] = 'M';
-
-    header[2] = file_size % 256;
-    header[3] = (file_size / 256) % 256;
-    header[4] = (file_size / 65536) % 256;
-    header[5] = (file_size / 16777216) % 256;
-
-    header[10] = 54;
-
-    header[14] = 40;
-
-    header[18] = p.W % 256;
-    header[19] = (p.W / 256) % 256;
-    header[20] = (p.W / 65536) % 256;
-    header[21] = (p.W / 16777216) % 256;
-
-    header[22] = p.H % 256;
-    header[23] = (p.H / 256) % 256;
-    header[24] = (p.H / 65536) % 256;
-    header[25] = (p.H / 16777216) % 256;
-
-    header[26] = 1;
-
-    header[28] = 24;
-
-    header[34] = pixel_data_size % 256;
-    header[35] = (pixel_data_size / 256) % 256;
-    header[36] = (pixel_data_size / 65536) % 256;
-    header[37] = (pixel_data_size / 16777216) % 256;
-
-    file.write((char*)header, 54);
-
-    unsigned char pad[3] = { 0, 0, 0 };
-    int y = p.H - 1;
-    while (y >= 0) {
-        int x = 0;
-        while (x < p.W) {
-            unsigned char bgr[3];
-            bgr[0] = p.pic[y][x][2]; // blue
-            bgr[1] = p.pic[y][x][1]; // green
-            bgr[2] = p.pic[y][x][0]; // red
-            file.write((char*)bgr, 3);
-            x++;
+        ofstream file(filename, ios::binary);
+        if (!file) {
+            cout << "Error: Could not create " << filename << "\n";
+            return;
         }
-        file.write((char*)pad, padding);
-        y--;
-    }
 
-    file.close();
-    cout << "file saved successfully\n";
-}
+        int row_bytes = p.W * 3;
+        int padding = (4 - (row_bytes % 4)) % 4;
+        int pixel_data_size = (row_bytes + padding) * p.H;
+        int file_size = 54 + pixel_data_size;
+
+        unsigned char header[54] = { 0 };
+
+        header[0] = 'B';
+        header[1] = 'M';
+
+        header[2] = file_size % 256;
+        header[3] = (file_size / 256) % 256;
+        header[4] = (file_size / 65536) % 256;
+        header[5] = (file_size / 16777216) % 256;
+
+        header[10] = 54;
+
+        header[14] = 40;
+
+        header[18] = p.W % 256;
+        header[19] = (p.W / 256) % 256;
+        header[20] = (p.W / 65536) % 256;
+        header[21] = (p.W / 16777216) % 256;
+
+        header[22] = p.H % 256;
+        header[23] = (p.H / 256) % 256;
+        header[24] = (p.H / 65536) % 256;
+        header[25] = (p.H / 16777216) % 256;
+
+        header[26] = 1;
+
+        header[28] = 24;
+
+        header[34] = pixel_data_size % 256;
+        header[35] = (pixel_data_size / 256) % 256;
+        header[36] = (pixel_data_size / 65536) % 256;
+        header[37] = (pixel_data_size / 16777216) % 256;
+
+        file.write((char*)header, 54);
+
+        unsigned char pad[3] = { 0, 0, 0 };
+        int y = p.H - 1;
+        while (y >= 0) {
+            int x = 0;
+            while (x < p.W) {
+                unsigned char bgr[3];
+                bgr[0] = p.pic[y][x][2]; // blue
+                bgr[1] = p.pic[y][x][1]; // green
+                bgr[2] = p.pic[y][x][0]; // red
+                file.write((char*)bgr, 3);
+                x++;
+            }
+            file.write((char*)pad, padding);
+            y--;
+        }
+
+        file.close();
+        cout << "file saved successfully\n";
+    }
 
 
 void grey(Picture& p)
@@ -208,7 +210,7 @@ void red(Picture& p)
         int x = 0;
         while (x < p.W)
         {
-           
+
             p.pic[y][x][1] = 0;
             p.pic[y][x][2] = 0;
             x++;
@@ -237,7 +239,7 @@ void blue(Picture& p)
 
 }
 
-void tint(Picture& p, int tintred , int tintgreen , int tintblue)
+void tint(Picture& p, int tintred, int tintgreen, int tintblue)
 {
     int y = 0;
     while (y < p.H)
@@ -255,9 +257,114 @@ void tint(Picture& p, int tintred , int tintgreen , int tintblue)
 }
 
 
+void mirror(Picture& p, int mode)
+{
+    temp.W = p.W;
+    temp.H = p.H;
+
+    if (mode == 1)
+    {
+        int y = 0;
+        while (y < p.H)
+        {
+            int x = 0;
+            while (x < p.W)
+            {
+                int new_x = p.W - 1 - x;
+
+                temp.pic[y][new_x][0] = p.pic[y][x][0];
+                temp.pic[y][new_x][1] = p.pic[y][x][1];
+                temp.pic[y][new_x][2] = p.pic[y][x][2];
+                x++;
+            }
+            y++;
+        }
+        p = temp;
+    }
 
 
-int main() 
+    else if (mode == 2)
+    {
+        int y = 0;
+        while (y < p.H)
+        {
+            int new_y = p.H - 1 - y;
+
+            int x = 0;
+            while (x < p.W)
+            {
+                temp.pic[new_y][x][0] = p.pic[y][x][0];
+                temp.pic[new_y][x][1] = p.pic[y][x][1];
+                temp.pic[new_y][x][2] = p.pic[y][x][2];
+                x++;
+            }
+            y++;
+        }
+        p = temp;
+
+    }
+}
+
+void border(Picture& p, int t, int r, int g, int b)
+{
+    if (t <= 0) return;
+
+    int y = 0;
+    while (y < p.H)
+    {
+        int x = 0;
+        while (x < p.W)
+        {
+            if (x < t || x >= p.W - t || y < t || y >= p.H - t)
+            {
+                put_pixel(p, x, y, r, g, b);
+            }
+            x++;
+        }
+        y++;
+    }
+}
+
+void frame(Picture& p, int t, int r, int g, int b)
+{
+    if (t <= 0) return;
+
+    int new_W = p.W + 2 * t;
+    int new_H = p.H + 2 * t;
+
+    if (new_W > 1000 || new_H > 1000)
+    {
+        cout << "Error: Framed image (" << new_W << " x " << new_H
+            << ") exceeds 1000 x 1000 max size!\n";
+        return;
+    }
+
+    temp.W = new_W;
+    temp.H = new_H;
+    fill_canvas(temp, r, g, b);
+
+    // Copy original image into the center, shifted by (t, t)
+    int y = 0;
+    while (y < p.H)
+    {
+        int x = 0;
+        while (x < p.W)
+        {
+            temp.pic[y + t][x + t][0] = p.pic[y][x][0];
+            temp.pic[y + t][x + t][1] = p.pic[y][x][1];
+            temp.pic[y + t][x + t][2] = p.pic[y][x][2];
+            x++;
+        }
+        y++;
+    }
+
+    p = temp;
+    cout << "Framed image new size: " << p.W << " x " << p.H << "\n";
+}
+
+
+
+int main()
 {
     int choice;
     cout << "1. Blank canvas (900 x 600)\n";
@@ -288,12 +395,13 @@ int main()
     cout << "1: Black | 2: Red | 3: Green | 4: White\n";
     cout << "Color Filters -> G: Grey | R: Red | B: Blue | T: Tint\n";
     cout << "Press U to reset Canvas or Bmp\n";
+    cout << "Press M to Mirror Image, O for Bordering Image And Press F for Frame \n";
     int brush_r = 0;
     int brush_g = 0;
     int brush_b = 0;
 
     backup = img;
-    while (display(img, 60)) 
+    while (display(img, 60))
     {
         if (is_key_pressed('1')) {
             brush_r = 0;   brush_g = 0;   brush_b = 0;    // Black
@@ -319,7 +427,7 @@ int main()
         {
             red(img);
         }
-        
+
         if (is_key_pressed('B'))
         {
             blue(img);
@@ -332,19 +440,39 @@ int main()
         {
             int tintred, tintgreen, tintblue;
             cout << "Enter tint color (R G B from 0-255, e.g. 0 100 255): ";
-            cin >> tintred >> tintgreen >> tintblue ;
-            tint(img, tintred , tintgreen , tintblue);
+            cin >> tintred >> tintgreen >> tintblue;
+            tint(img, tintred, tintgreen, tintblue);
         }
 
-
+        if (is_key_pressed('F'))
+        {
+            int t, r, g, b;
+            cout << "Enter frame thickness and color (thickness red green blue, e.g. 30 255 215 0): ";
+            cin >> t >> r >> g >> b;
+            frame(img, t, r, g, b);
+        }
+        if (is_key_pressed('M'))
+        {
+            int mode;
+            cout << "Mirror (1: Horizontal, 2: Vertical): ";
+            cin >> mode;
+            mirror(img, mode);
+        }
+        if (is_key_pressed('O'))
+        {
+            int t, r, g, b;
+            cout << "Enter border thickness and color (thickness red green blue, e.g. 20 255 0 0): ";
+            cin >> t >> r >> g >> b;
+            border(img, t, r, g, b);
+        }
         // is_key_pressed: true only ONCE per key press
-        if (is_key_pressed('Q')) 
+        if (is_key_pressed('Q'))
         {
             close_display();   // display() returns false next time, so the loop ends
         }
 
         // is_mouse_left_pressed: true only in the one frame the button goes down
-        if (is_mouse_left_pressed()) 
+        if (is_mouse_left_pressed())
         {
             Position pos = get_mouse_pos();
             cout << "Clicked at " << pos.x << ", " << pos.y
@@ -352,7 +480,7 @@ int main()
         }
 
         // is_mouse_left_down: true in EVERY frame while the button is held
-        if (is_mouse_left_down()) 
+        if (is_mouse_left_down())
         {
             Position pos = get_mouse_pos();
 
@@ -360,7 +488,7 @@ int main()
             int dy = -2;
             while (dy <= 2) {
                 int dx = -2;
-                while (dx <= 2) 
+                while (dx <= 2)
                 {
                     int px = pos.x + dx;
                     int py = pos.y + dy;
