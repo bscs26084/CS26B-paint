@@ -4,7 +4,7 @@
 #include "helper.h"
 #include <iostream>
 #include <fstream>
-
+#include <cmath>
 using namespace std;
 
 Picture img; // You can load any bmp image into this Picture struct and display() will show it in a window.
@@ -504,6 +504,281 @@ void triangle(Picture& p, int x1, int y1, int x2, int y2, int x3, int y3, int r,
     line(p, x3, y3, x1, y1, r, g, b);
 }
 
+void arc(Picture& p, int center_x, int center_y, int radius, double start_angle, double end_angle, int r, int g, int b)
+{
+    double angle = start_angle;
+    while (angle <= end_angle)
+    {
+        double radians = angle * 3.14159 / 180.0;
+        int x = center_x + radius * cos(radians);
+        int y = center_y + radius * sin(radians);
+
+        put_pixel(p, x, y, r, g, b);
+        angle = angle + 0.1;
+    }
+}
+
+void circle(Picture& p, int center_x, int center_y, int radius, int r, int g, int b)
+{
+    arc(p, center_x, center_y, radius, 0, 360, r, g, b);
+}
+
+
+void text(Picture& p, char msg[], int x, int y, int size, int r, int g, int b)
+{
+    int w = size;
+    int h = size * 2;
+    int i = 0;
+
+    while (msg[i] != '\0')
+    {
+        char c = msg[i];
+        int mx = x + w / 2;
+        int my = y + h / 2;
+
+        if (c == 'A' || c == 'a')
+        {
+            line(p, x, y + h, x, y, r, g, b);
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+        }
+        else if (c == 'B' || c == 'b')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, mx, y, r, g, b);
+            line(p, mx, y, mx, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x + w, my, x + w, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == 'C' || c == 'c')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == 'D' || c == 'd')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, mx, y, r, g, b);
+            line(p, mx, y, x + w, my, r, g, b);
+            line(p, x + w, my, mx, y + h, r, g, b);
+            line(p, mx, y + h, x, y + h, r, g, b);
+        }
+        else if (c == 'E' || c == 'e')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == 'F' || c == 'f')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+        }
+        else if (c == 'G' || c == 'g')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+            line(p, x + w, y + h, x + w, my, r, g, b);
+            line(p, mx, my, x + w, my, r, g, b);
+        }
+        else if (c == 'H' || c == 'h')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+        }
+        else if (c == 'I' || c == 'i')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, mx, y, mx, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == 'J' || c == 'j')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, mx, y, mx, y + h, r, g, b);
+            line(p, x, y + h, mx, y + h, r, g, b);
+        }
+        else if (c == 'K' || c == 'k')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, my, x + w, y, r, g, b);
+            line(p, x, my, x + w, y + h, r, g, b);
+        }
+        else if (c == 'L' || c == 'l')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == 'M' || c == 'm')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, mx, my, r, g, b);
+            line(p, mx, my, x + w, y, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+        }
+        else if (c == 'N' || c == 'n')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, x + w, y + h, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+        }
+        else if (c == 'O' || c == 'o')
+        {
+            rectangle(p, x, y, x + w, y + h, r, g, b);
+        }
+        else if (c == 'P' || c == 'p')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x + w, y, x + w, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+        }
+        else if (c == 'Q' || c == 'q')
+        {
+            rectangle(p, x, y, x + w, y + h, r, g, b);
+            line(p, mx, my, x + w, y + h, r, g, b);
+        }
+        else if (c == 'R' || c == 'r')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x + w, y, x + w, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x, my, x + w, y + h, r, g, b);
+        }
+        else if (c == 'S' || c == 's')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, y, x, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x + w, my, x + w, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == 'T' || c == 't')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, mx, y, mx, y + h, r, g, b);
+        }
+        else if (c == 'U' || c == 'u')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+        }
+        else if (c == 'V' || c == 'v')
+        {
+            line(p, x, y, mx, y + h, r, g, b);
+            line(p, mx, y + h, x + w, y, r, g, b);
+        }
+        else if (c == 'W' || c == 'w')
+        {
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, y + h, mx, my, r, g, b);
+            line(p, mx, my, x + w, y + h, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+        }
+        else if (c == 'X' || c == 'x')
+        {
+            line(p, x, y, x + w, y + h, r, g, b);
+            line(p, x + w, y, x, y + h, r, g, b);
+        }
+        else if (c == 'Y' || c == 'y')
+        {
+            line(p, x, y, mx, my, r, g, b);
+            line(p, x + w, y, mx, my, r, g, b);
+            line(p, mx, my, mx, y + h, r, g, b);
+        }
+        else if (c == 'Z' || c == 'z')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x + w, y, x, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == '0')
+        {
+            rectangle(p, x, y, x + w, y + h, r, g, b);
+            line(p, x, y + h, x + w, y, r, g, b);
+        }
+        else if (c == '1')
+        {
+            line(p, mx, y, mx, y + h, r, g, b);
+        }
+        else if (c == '2')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x + w, y, x + w, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x, my, x, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == '3')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == '4')
+        {
+            line(p, x, y, x, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+        }
+        else if (c == '5')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, y, x, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x + w, my, x + w, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == '6')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, y, x, y + h, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x + w, my, x + w, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+        else if (c == '7')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+        }
+        else if (c == '8')
+        {
+            rectangle(p, x, y, x + w, y + h, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+        }
+        else if (c == '9')
+        {
+            line(p, x, y, x + w, y, r, g, b);
+            line(p, x, y, x, my, r, g, b);
+            line(p, x, my, x + w, my, r, g, b);
+            line(p, x + w, y, x + w, y + h, r, g, b);
+            line(p, x, y + h, x + w, y + h, r, g, b);
+        }
+
+        x = x + w + 10;
+        i++;
+    }
+}
+
+int read_number()
+{
+    int num;
+    cout << "Enter a number = ";
+    cin >> num;
+    return num;
+}
+
 int main()
 {
     int choice;
@@ -538,6 +813,8 @@ int main()
     cout << "Press M to Mirror Image, O for Bordering Image And Press F for Frame \n";
     cout << "Press C to Crop Image, Z to Scale Image, And X to Stretch Image \n";
     cout << "Press L for Line, E for Rectangle, V for Triangle\n";
+    cout << "Press I for Circle, A for Arc\n";
+    cout << "Press W for Text, N to Read Number\n";
 
     int brush_r = 0;
     int brush_g = 0;
@@ -564,25 +841,57 @@ int main()
         }
         if (is_key_pressed('L'))
         {
-            int x1, y1, x2, y2;
-            cout << "Enter x1 y1 x2 y2 = ";
-            cin >> x1 >> y1 >> x2 >> y2;
-            line(img, x1, y1, x2, y2, brush_r, brush_g, brush_b);
+            int x1, y1, x2, y2, r, g, b;
+            cout << "Enter x1 y1 x2 y2 r g b = ";
+            cin >> x1 >> y1 >> x2 >> y2 >> r >> g >> b;
+            line(img, x1, y1, x2, y2, r, g, b);
         }
         if (is_key_pressed('E'))
         {
-            int x1, y1, x2, y2;
-            cout << "Enter x1 y1 x2 y2 = ";
-            cin >> x1 >> y1 >> x2 >> y2;
-            rectangle(img, x1, y1, x2, y2, brush_r, brush_g, brush_b);
+            int x1, y1, x2, y2, r, g, b;
+            cout << "Enter x1 y1 x2 y2 r g b = ";
+            cin >> x1 >> y1 >> x2 >> y2 >> r >> g >> b;
+            rectangle(img, x1, y1, x2, y2, r, g, b);
         }
         if (is_key_pressed('V'))
         {
-            int x1, y1, x2, y2, x3, y3;
-            cout << "Enter x1 y1 x2 y2 x3 y3 = ";
-            cin >> x1 >> y1 >> x2 >> y2 >> x3 >> y3;
-            triangle(img, x1, y1, x2, y2, x3, y3, brush_r, brush_g, brush_b);
+            int x1, y1, x2, y2, x3, y3, r, g, b;
+            cout << "Enter x1 y1 x2 y2 x3 y3 r g b = ";
+            cin >> x1 >> y1 >> x2 >> y2 >> x3 >> y3 >> r >> g >> b;
+            triangle(img, x1, y1, x2, y2, x3, y3, r, g, b);
         }
+        if (is_key_pressed('I'))
+        {
+            int center_x, center_y, radius, r, g, b;
+            cout << "Enter center_x center_y radius r g b = ";
+            cin >> center_x >> center_y >> radius >> r >> g >> b;
+            circle(img, center_x, center_y, radius, r, g, b);
+        }
+        if (is_key_pressed('W'))
+        {
+            char msg[100];
+            int x, y, size, r, g, b;
+            cout << "Enter text = ";
+            cin.ignore();
+            cin.getline(msg, 100);
+            cout << "Enter x y size r g b = ";
+            cin >> x >> y >> size >> r >> g >> b;
+            text(img, msg, x, y, size, r, g, b);
+        }
+        if (is_key_pressed('N'))
+        {
+            int num = read_number();
+            cout << "Number entered = " << num << "\n";
+        }
+        if (is_key_pressed('A'))
+        {
+            int center_x, center_y, radius, r, g, b;
+            double start_angle, end_angle;
+            cout << "Enter center_x center_y radius start_angle end_angle r g b = ";
+            cin >> center_x >> center_y >> radius >> start_angle >> end_angle >> r >> g >> b;
+            arc(img, center_x, center_y, radius, start_angle, end_angle, r, g, b);
+        }
+        
         if (is_key_pressed('Z'))
         {
             double factor;
